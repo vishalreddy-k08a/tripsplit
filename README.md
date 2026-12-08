@@ -40,6 +40,17 @@ Next.js, TypeScript, Tailwind CSS, Supabase (Postgres and Realtime), Recharts, V
 ## Tests
 tests/finance.test.ts covers the nine required edge cases and the demo figures. The concurrency test checks the TypeScript mirror of the database version check.
 
+##Screenshots
+<img width="757" height="865" alt="Screenshot 2026-12-08 174319" src="https://github.com/user-attachments/assets/7bc56423-601d-4b0a-870c-75e398d8679b" />
+<img width="711" height="861" alt="Screenshot 2026-12-08 174335" src="https://github.com/user-attachments/assets/2de53900-b3c0-4e2d-a479-2a6f3eccfb8c" />
+<img width="713" height="858" alt="Screenshot 2026-12-08 174358" src="https://github.com/user-attachments/assets/8c6cd646-8ce3-4e2a-9353-c0667b97e540" />
+<img width="717" height="862" alt="Screenshot 2026-12-08 174416" src="https://github.com/user-attachments/assets/b641f812-7544-409f-81cc-8a9261f805b5" />
+<img width="720" height="853" alt="Screenshot 2026-12-08 174452" src="https://github.com/user-attachments/assets/4ca74ca1-dd46-4088-990e-90af2daab21b" />
+<img width="728" height="856" alt="Screenshot 2026-12-08 174507" src="https://github.com/user-attachments/assets/abf6da3c-7056-4285-b298-93e01c8c682c" />
+
+
+
+
 ## Security and limits
 - Writes go through database functions that check a member token and role.
 - There is no login: trip data is readable with the public key. Demo member switching is open by design.

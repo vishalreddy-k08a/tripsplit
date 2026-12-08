@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { rpc, type Person, type Run, type TripData } from "@/lib/data";
 import { computeBalances, formatMoney, simplifyDebts } from "@/lib/finance";
 import type { Tab } from "@/app/trip/[code]/page";
@@ -6,6 +8,7 @@ import Expenses from "./Expenses";
 import Analysis from "./Analysis";
 
 export default function MoneyTabs({ data, me, token, tab, run }: { data: TripData; me?: Person; token: string; tab: Tab; run: Run }) {
+  const [openQr, setOpenQr] = useState<string | null>(null);
   const { members, expenses, settlements, trip } = data;
   if (tab === "Expenses") return <Expenses data={data} me={me} token={token} run={run} />;
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? "?";
@@ -39,15 +42,31 @@ export default function MoneyTabs({ data, me, token, tab, run }: { data: TripDat
       <h2 className="font-display text-xl">Settlement plan</h2>
       {plan.length === 0 && <p>Everyone is settled.</p>}
       {plan.map((t) => {
+        const key = t.from + t.to;
         const payee = members.find((m) => m.id === t.to);
+        const upiUrl = !trip.is_demo && trip.currency === "INR" && payee?.upi_id
+          ? "upi://pay?pa=" + encodeURIComponent(payee.upi_id) + "&pn=" + encodeURIComponent(payee.name) + "&am=" + (t.amountMinor / 100).toFixed(2) + "&cu=INR"
+          : null;
         return (
-          <article key={t.from + t.to} className="card space-y-2">
+          <article key={key} className="card space-y-2">
             <p>{name(t.from)} pays {name(t.to)}: <strong className="font-mono tabular-nums">{money(t.amountMinor)}</strong></p>
-            {may(t.from, t.to) && <button className="btn" onClick={() => mark(t.from, t.to, t.amountMinor, null)}>Mark as settled</button>}
-            {!trip.is_demo && trip.currency === "INR" && payee?.upi_id && <a className="btn no-print ml-2 inline-block" href={"upi://pay?pa=" + encodeURIComponent(payee.upi_id) + "&pn=" + encodeURIComponent(payee.name) + "&am=" + (t.amountMinor / 100).toFixed(2) + "&cu=INR"}>Pay by UPI</a>}
+            <div className="flex flex-wrap items-center gap-2">
+              {may(t.from, t.to) && <button className="btn" onClick={() => mark(t.from, t.to, t.amountMinor, null)}>Mark as settled</button>}
+              {upiUrl && <a className="btn no-print inline-block" href={upiUrl}>Pay by UPI</a>}
+              {upiUrl && <button type="button" className="btn no-print" onClick={() => setOpenQr(openQr === key ? null : key)}>{openQr === key ? "Hide QR" : "UPI QR"}</button>}
+            </div>
+            {upiUrl && openQr === key && (
+              <div className="no-print flex flex-col items-center gap-2 rounded-md border border-line bg-paper p-3">
+                <QRCodeSVG value={upiUrl} size={156} bgColor="#F7F5F0" fgColor="#18181B" />
+                <p className="font-mono text-xs">Scan to pay {payee?.name} ({payee?.upi_id})</p>
+              </div>
+            )}
           </article>
         );
       })}
+      {trip.is_demo && trip.currency === "INR" && plan.length > 0 && (
+        <p className="no-print text-xs text-ink/60">UPI payment links and scannable QR codes are disabled on demo data for safety, and activate automatically on real INR trips once a member saves their UPI ID.</p>
+      )}
       {settlements.map((s) => (
         <p key={s.id} className="flex justify-between gap-2 text-sm">
           <span>Paid: {name(s.from_member)} to {name(s.to_member)}, {money(s.amount_minor)}</span>
@@ -61,7 +80,7 @@ export default function MoneyTabs({ data, me, token, tab, run }: { data: TripDat
       </div>
       {me && !trip.is_demo && (
         <form className="no-print flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get("upi")); void run(() => rpc("set_upi", { p_token: token, p_upi: v }), "UPI ID saved"); }}>
-          <input className="field" name="upi" placeholder="Your UPI ID" defaultValue={me.upi_id ?? ""} />
+          <input className="field" name="upi" placeholder="Your UPI ID (for QR & pay link)" defaultValue={me.upi_id ?? ""} />
           <button className="btn">Save</button>
         </form>
       )}

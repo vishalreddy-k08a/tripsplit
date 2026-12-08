@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBalances, resolveParticipants, simplifyDebts, splitEqual, type Expense, type Member } from "../lib/finance";
+import { computeBalances, resolveParticipants, simplifyDebts, splitEqual, splitPercent, splitWeighted, toMinor, type Expense, type Member } from "../lib/finance";
 import { applyEdit, insertStop, setLegMode, type Stop } from "../lib/route";
 
 const m = (id: string, day = 1, left: number | null = null): Member => ({
@@ -63,5 +63,9 @@ describe("mandatory edge cases", () => {
     const e = [exp("a", 900000, ["a", "r", "k"]), exp("r", 240000, ["a", "r", "k"]), exp("k", 120000, ["a", "r", "k", "n"])];
     expect(net(["a", "r", "k", "n"], e)).toEqual({ a: 490000, r: -170000, k: -290000, n: -30000 });
   });
+  it("percentage and weighted share splits preserve exact minor totals", () => {
+    expect(splitPercent(1000, { a: 3334, b: 3333, c: 3333 })).toEqual({ a: 334, b: 333, c: 333 });
+    expect(splitWeighted(1000, { a: 2, b: 1, c: 1 })).toEqual({ a: 500, b: 250, c: 250 });
+    expect(toMinor("1,234.5")).toBe(123450);
+  });
 });
-

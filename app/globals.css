@@ -13,3 +13,5 @@ body { background: var(--color-paper); color: var(--color-ink); }
   .field { @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm; }
   .card { @apply rounded-lg border border-line bg-white p-4; }
 }
+
+@media print { nav, button, select, .no-print { display: none !important; } header { position: static !important; } }
